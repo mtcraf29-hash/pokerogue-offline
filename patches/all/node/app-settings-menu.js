@@ -740,8 +740,7 @@ if (battleSceneSrc.includes("touchOverlayOpacity")) {
     `      if (key === "shopOverlayOpacity" && typeof value === "number") {\n` +
     `        this.updateShopOverlayOpacity(value);\n` +
     `        return;\n` +
-    `      }\n` +
-    `    });`;
+    `      }`;
   requireAnchor(battleSceneSrc, LISTENER_ANCHOR, "shopOverlayOpacity listener in battle-scene.ts");
   battleSceneSrc = battleSceneSrc.replace(
     LISTENER_ANCHOR,

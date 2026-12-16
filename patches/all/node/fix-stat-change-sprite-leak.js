@@ -43,6 +43,11 @@ if (src.includes("fix-stat-change-sprite-leak")) {
   process.exit(0);
 }
 
+if (src.includes("statSprite.destroy();")) {
+  console.log("Stat sprite cleanup already present upstream, skipping.");
+  process.exit(0);
+}
+
 const ANCHOR = `    await playTween({
       targets: statSprite,
       duration: 250,

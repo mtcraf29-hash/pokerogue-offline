@@ -43,6 +43,9 @@ jobs:
         run: git clone --recurse-submodules --depth 1 --branch "$POKEROGUE_BRANCH" https://github.com/pagefaultgames/pokerogue.git pokerogue-src
 
       - name: Apply patches
+        env:
+          # The optional memory patches still target the pre-refactor asset loader.
+          MEMORY_PATCHES_ENABLED: 'false'
         run: bash scripts/apply-patches.sh
 
       - name: Inject build number into banner
