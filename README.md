@@ -100,6 +100,26 @@ Go to the [Releases](https://github.com/PokeRogue-Offline/pokerogue-offline/rele
 
 ---
 
+# Browser
+
+To build a browser version, open the repository's **Actions** tab, run
+**Build PokeRogueOffline Browser**, and download the
+`PokeRogueOffline-Browser` artifact from the completed workflow run. Extract
+the artifact, then serve its files from a local web server (browsers do not
+reliably run this game from `file://` URLs):
+
+```sh
+cd path/to/extracted/browser-build
+python3 -m http.server 8000
+```
+
+Open [http://localhost:8000](http://localhost:8000). Game saves are stored in
+that browser's local storage and are not shared with the installed apps or
+other browsers. Daily runs may attempt to connect to the internet for the
+official daily seed.
+
+---
+
 ## Importing your save
 
 1. Go to [pokerogue.net](https://pokerogue.net) on a browser and log in

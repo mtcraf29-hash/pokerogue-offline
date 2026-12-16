@@ -1,0 +1,81 @@
+name: Build PokeRogueOffline Browser
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_number:
+        description: 'Build number (leave blank to use this workflow run number)'
+        required: false
+        type: string
+      dev:
+        description: 'Dev build (dev marker + artifact naming)'
+        required: false
+        type: boolean
+        default: false
+      branch:
+        description: 'PokeRogue branch to build from'
+        required: false
+        type: string
+        default: 'main'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install pnpm
+        run: npm install -g pnpm
+
+      - name: Clone PokeRogue
+        env:
+          POKEROGUE_BRANCH: ${{ inputs.branch || 'main' }}
+        run: git clone --recurse-submodules --depth 1 --branch "$POKEROGUE_BRANCH" https://github.com/pagefaultgames/pokerogue.git pokerogue-src
+
+      - name: Apply patches
+        run: bash scripts/apply-patches.sh
+
+      - name: Inject build number into banner
+        uses: ./.github/actions/inject-build-number-banner
+        with:
+          build-number: ${{ inputs.build_number || github.run_number }}
+          dev: ${{ inputs.dev }}
+
+      - name: Inject Scooom dev-build flag
+        uses: ./.github/actions/inject-scooom-dev-flag
+        with:
+          dev: ${{ inputs.dev }}
+
+      - name: Install PokeRogue dependencies
+        working-directory: pokerogue-src
+        run: pnpm install
+
+      - name: Install Capacitor build-time stubs
+        working-directory: pokerogue-src
+        run: pnpm add @capacitor/core@8.4.1 @capgo/capacitor-social-login@8.3.33
+
+      - name: Build browser game
+        working-directory: pokerogue-src
+        env:
+          VITE_BYPASS_LOGIN: '1'
+        run: pnpm build --mode app
+
+      - name: Apply post-build patches
+        run: bash scripts/apply-post-build-patches.sh
+
+      - name: Upload browser build
+        uses: actions/upload-artifact@v4
+        with:
+          name: PokeRogueOffline-Browser${{ inputs.dev && '-dev' || '' }}
+          path: pokerogue-src/dist/
+          retention-days: 30
