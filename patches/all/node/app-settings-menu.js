@@ -754,8 +754,7 @@ if (battleSceneSrc.includes("touchOverlayOpacity")) {
       `          touchControls.style.setProperty("--touch-control-idle-opacity", value.toString());\n` +
       `        }\n` +
       `        return;\n` +
-      `      }\n` +
-      `    });`,
+      `      }`,
   );
 
   writeFile(BATTLE_SCENE_PATH, battleSceneSrc);
