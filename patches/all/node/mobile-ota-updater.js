@@ -64,6 +64,17 @@ function requireAnchor(src, anchor, label) {
 
 const NEW_FILES_DIR = path.join(__dirname, "..", "..", "..", "new-files");
 
+// Shared by the updater and optional memory-saving patches; always include it
+// even when MEMORY_PATCHES_ENABLED is false.
+const SCOOOM_DEV_PATH = path.join("pokerogue-src", "src", "system", "offline", "scooom-dev.ts");
+if (!fs.existsSync(SCOOOM_DEV_PATH)) {
+  const scooomDevSrc = fs.readFileSync(
+    path.join(NEW_FILES_DIR, "src", "system", "offline", "scooom-dev.ts"),
+    "utf8",
+  );
+  writeFile(SCOOOM_DEV_PATH, scooomDevSrc);
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Sub-patch 1: src/system/offline/mobile-updater.ts (new file)
 // ─────────────────────────────────────────────────────────────────────────────
